@@ -32,6 +32,13 @@ export const validateClient = (value) => {
     if (!value.clientType) {
     error.clientType = "Client Type is required";
   }
+    if (value.clientType === "Referal" && !value.referallName) {
+    error.referalName = "Referral Name is required";
+  }
+
+  if(!value.serviceType){
+    error.serviceType = "Service Type is required";
+  }
   
   if (!value.price) {
     error.price = "Price is required";

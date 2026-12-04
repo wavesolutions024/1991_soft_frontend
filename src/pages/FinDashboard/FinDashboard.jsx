@@ -205,7 +205,10 @@ const exportdata = async () => {
               clientTypedata?.map((item, index) => (
                 <div class="statbar" key={index}>
                   <p>{item.clientType}</p>
-                  <Progress percent={item.count} />
+                  <Progress
+                    percent={item.count}
+                    format={(percent) => `${percent ?? 0}`}
+                  />
                 </div>
               ))}
           </article>

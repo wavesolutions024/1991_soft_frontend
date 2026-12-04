@@ -28,7 +28,7 @@ const AddExpense = () => {
     "Other",
   ];
 
-    const [pagination, setPagination] = useState({
+  const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 10,
     total: "",
@@ -46,13 +46,14 @@ const AddExpense = () => {
     amount: "",
     description: "",
     paymentMethod: "",
+    date: new Date().toISOString().split("T")[0], // Set default date to today
   });
 
   const [params, setParams] = useState({
     month: new Date().getMonth() + 1,
     year: new Date().getFullYear(),
   });
-  const [reciept, setReceipt] = useState();
+  const [reciept, setReceipt] = useState(null);
 
   const currentYear = new Date().getFullYear();
 
@@ -67,11 +68,9 @@ const AddExpense = () => {
         `api/expense/getAllExpense?month=${params.month}&year=${params.year}&page=${pagination.current}&limit=${pagination.pageSize}`,
       );
 
-
-
       const data = response?.data?.data?.map((item, index) => ({
         id: item.id,
-        date: item?.created_at?.split(" ")[0],
+        date: item?.date ? item?.date : item?.created_at?.split(" ")[0],
         expenseType: item?.expenseType,
         amount: item?.amount,
         description: item?.description,
@@ -79,13 +78,12 @@ const AddExpense = () => {
         recietImage: item?.recietImage,
       }));
 
-      setPagination((prev)=>({
+      setPagination((prev) => ({
         ...prev,
-        total:response?.data?.pagination?.total
-      }))
+        total: response?.data?.pagination?.total,
+      }));
 
       setExpenseList(data);
-     
     } catch (error) {
       console.log(error);
     }
@@ -97,16 +95,20 @@ const AddExpense = () => {
     };
 
     fetchExpense();
-  }, [params,pagination.current,pagination.pageSize]);
+  }, [params, pagination.current, pagination.pageSize]);
 
   const handleSubmit = async (e) => {
     try {
       e.preventDefault();
       const formdata = new FormData();
       formdata.append("payload", JSON.stringify(payload));
-      formdata.append("receipt", reciept);
+      if (reciept) {
+        formdata.append("receipt", reciept);
+      }
 
-      const response = await api.post(`api/expense/addExpense`, formdata);
+      const response = await api.post(`api/expense/addExpense`, formdata, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
       if (response?.status === 200) {
         toast.success("Expense Addedd Successfully");
@@ -193,9 +195,9 @@ const AddExpense = () => {
 
       render: (_, item) => (
         <div>
-          <span style={{ cursor: "pointer", marginRight: "15px" }}>
+          {/* <span style={{ cursor: "pointer", marginRight: "15px" }}>
             <MdModeEditOutline />
-          </span>
+          </span> */}
           <span
             style={{ cursor: "pointer" }}
             onClick={() => deleteExpense(item.id)}
@@ -206,7 +208,6 @@ const AddExpense = () => {
       ),
     },
   ];
-
 
   const handleChange = (paginationConfig) => {
     setPagination((prev) => ({
@@ -306,10 +307,12 @@ const AddExpense = () => {
         </div>
 
         <div class="client-table-wrapper">
-          <Table_Comp data={expenselist} columns={columns}
-          
-          pagination={pagination}
-          handlechange={handleChange}/>
+          <Table_Comp
+            data={expenselist}
+            columns={columns}
+            pagination={pagination}
+            handlechange={handleChange}
+          />
         </div>
 
         {/* <div className="client-table-wrapper">
@@ -399,24 +402,36 @@ const AddExpense = () => {
 
             <form class="form" onSubmit={handleSubmit}>
               <h1>Add Expense</h1>
-              <div class="row">
-                <label for="">Expense Type</label>
-                <select
-                  name=""
-                  id=""
-                  value={payload.expenseType}
-                  required
-                  onChange={(e) =>
-                    setPayload({ ...payload, expenseType: e.target.value })
-                  }
-                >
-                  <option value=""> Select Expense Type </option>
-                  {expType?.map((item, index) => (
-                    <option key={index} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+              <div class="form-row">
+                <div class="row">
+                  <label for="">Expense Type</label>
+                  <select
+                    name=""
+                    id=""
+                    value={payload.expenseType}
+                    required
+                    onChange={(e) =>
+                      setPayload({ ...payload, expenseType: e.target.value })
+                    }
+                  >
+                    <option value=""> Select Expense Type </option>
+                    {expType?.map((item, index) => (
+                      <option key={index} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div class="row">
+                  <label for="">Expense Date</label>
+                  <input
+                    value={payload.date}
+                    onChange={(e) =>
+                      setPayload({ ...payload, date: e.target.value })
+                    }
+                    type="date"
+                  />
+                </div>
               </div>
               <div class="row">
                 <label for="">Amount</label>
