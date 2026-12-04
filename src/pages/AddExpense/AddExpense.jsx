@@ -37,6 +37,7 @@ const AddExpense = () => {
   const [datePopup, setDatePopup] = useState(false);
   const [expenselist, setExpenseList] = useState();
   const [expensePop, setExpensePop] = useState(false);
+  const [recitiimagprev,setReciptImagePrev] = useState(null)
   const fileInputRef = useRef(null);
   const handleCameraClick = () => {
     fileInputRef.current?.click();
@@ -68,9 +69,11 @@ const AddExpense = () => {
         `api/expense/getAllExpense?month=${params.month}&year=${params.year}&page=${pagination.current}&limit=${pagination.pageSize}`,
       );
 
+      console.log(response,"response")
+
       const data = response?.data?.data?.map((item, index) => ({
         id: item.id,
-        date: item?.date ? item?.date : item?.created_at?.split(" ")[0],
+        date: item?.date ? item?.date?.split(" ")[0] : null,
         expenseType: item?.expenseType,
         amount: item?.amount,
         description: item?.description,
@@ -180,7 +183,7 @@ const AddExpense = () => {
       render: (_, item) => (
         <>
           {item?.recietImage !== null ? (
-            <img src={item?.recietImage} alt="" />
+            <img onClick={()=>setReciptImagePrev(item?.recietImage)} src={item?.recietImage} alt="" />
           ) : (
             <p>No Image</p>
           )}
@@ -220,6 +223,10 @@ const AddExpense = () => {
   return (
     <>
       <MainPanel>
+
+       {recitiimagprev && <div class="image_prev_overlay" onClick={()=>setReciptImagePrev(null)}>
+          <img src={recitiimagprev} alt=""/>
+        </div>}
         <div className="table-page-header">
           <div>
             <h1>Exepnse Management</h1>
